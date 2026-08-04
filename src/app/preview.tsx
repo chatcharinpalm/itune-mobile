@@ -117,7 +117,7 @@ function SongPreview({
             <FontAwesome name={status.playing ? 'pause' : 'play'} size={26} color="white" />
           </TouchableOpacity>
         ) : (
-          <Text style={styles.unavailable}>ไม่มีตัวอย่างเสียงสำหรับเพลงนี้</Text>
+          <Text style={styles.unavailable}>No audio preview available for this song</Text>
         )}
       </View>
     </SafeAreaView>
@@ -148,7 +148,7 @@ function VideoPreview({
             fullscreenOptions={{ enable: true }}
           />
         ) : (
-          <Text style={styles.unavailable}>ไม่มีตัวอย่างวิดีโอสำหรับรายการนี้</Text>
+          <Text style={styles.unavailable}>No video preview available for this item</Text>
         )}
         <Text style={styles.title} numberOfLines={2}>
           {title}

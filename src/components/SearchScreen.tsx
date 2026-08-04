@@ -1,10 +1,11 @@
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -116,6 +117,40 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.primarySoft,
   },
+  featuredSection: {
+    width: '100%',
+    marginTop: spacing.lg,
+  },
+  featuredLabel: {
+    alignSelf: 'flex-start',
+    fontSize: 15,
+    fontFamily: fonts.bodyBold,
+    color: colors.text,
+    marginBottom: spacing.sm,
+  },
+  featuredCard: {
+    width: 130,
+    marginRight: spacing.md,
+  },
+  featuredArtwork: {
+    width: 130,
+    height: 130,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    ...shadow.card,
+  },
+  featuredTrackName: {
+    fontSize: 13,
+    fontFamily: fonts.bodyBold,
+    color: colors.text,
+    marginTop: spacing.xs,
+  },
+  featuredArtistName: {
+    fontSize: 12,
+    fontFamily: fonts.label,
+    color: colors.textMuted,
+    marginTop: 2,
+  },
 });
 
 interface SearchScreenProps {
@@ -123,18 +158,35 @@ interface SearchScreenProps {
   placeholder: string;
   emptyLabel: string;
   emptyIcon: string;
+  featuredTerm?: string;
+  featuredLabel?: string;
 }
 
-export function SearchScreen({ entity, placeholder, emptyLabel, emptyIcon }: SearchScreenProps) {
+export function SearchScreen({
+  entity,
+  placeholder,
+  emptyLabel,
+  emptyIcon,
+  featuredTerm,
+  featuredLabel,
+}: SearchScreenProps) {
   const [term, setTerm] = useState('');
   const [results, setResults] = useState<ITunesResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [searched, setSearched] = useState(false);
+  const [featured, setFeatured] = useState<ITunesResult[]>([]);
+
+  useEffect(() => {
+    if (!featuredTerm) return;
+    searchItunes(featuredTerm, entity, 10)
+      .then(setFeatured)
+      .catch(() => {});
+  }, [featuredTerm, entity]);
 
   const handleSearch = async () => {
     if (!term.trim()) {
-      setError('กรุณาระบุคำค้นหา');
+      setError('Please enter a search term');
       return;
     }
     setError('');
@@ -144,7 +196,7 @@ export function SearchScreen({ entity, placeholder, emptyLabel, emptyIcon }: Sea
       const items = await searchItunes(term.trim(), entity);
       setResults(items);
     } catch {
-      setError('ค้นหาไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+      setError('Search failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -185,7 +237,7 @@ export function SearchScreen({ entity, placeholder, emptyLabel, emptyIcon }: Sea
             />
           </View>
           <TouchableOpacity style={styles.searchButton} onPress={handleSearch}>
-            <Text style={styles.searchButtonLabel}>ค้นหา</Text>
+            <Text style={styles.searchButtonLabel}>Search</Text>
           </TouchableOpacity>
         </View>
 
@@ -223,12 +275,40 @@ export function SearchScreen({ entity, placeholder, emptyLabel, emptyIcon }: Sea
               searched ? (
                 <View style={styles.emptyState}>
                   <FontAwesome name="frown-o" size={32} color={colors.textMuted} />
-                  <Text style={styles.emptyText}>ไม่พบผลลัพธ์</Text>
+                  <Text style={styles.emptyText}>No results found</Text>
                 </View>
               ) : (
                 <View style={styles.emptyState}>
                   <FontAwesome name={emptyIcon as any} size={32} color={colors.textMuted} />
                   <Text style={styles.emptyText}>{emptyLabel}</Text>
+
+                  {featured.length > 0 && (
+                    <View style={styles.featuredSection}>
+                      <Text style={styles.featuredLabel}>{featuredLabel}</Text>
+                      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                        {featured.map((item) => (
+                          <TouchableOpacity
+                            key={item.trackId}
+                            style={styles.featuredCard}
+                            onPress={() => openPreview(item)}
+                          >
+                            <Image
+                              style={styles.featuredArtwork}
+                              source={item.artworkUrl100}
+                              contentFit="cover"
+                              transition={150}
+                            />
+                            <Text style={styles.featuredTrackName} numberOfLines={1}>
+                              {item.trackName}
+                            </Text>
+                            <Text style={styles.featuredArtistName} numberOfLines={1}>
+                              {item.artistName}
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
+                      </ScrollView>
+                    </View>
+                  )}
                 </View>
               )
             }

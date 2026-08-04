@@ -36,16 +36,16 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'เพลง',
-          tabBarLabel: 'เพลง',
+          title: 'Songs',
+          tabBarLabel: 'Songs',
           tabBarIcon: ({ color, size }) => <FontAwesome name="music" size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="videos"
         options={{
-          title: 'มิวสิควิดีโอ',
-          tabBarLabel: 'วิดีโอ',
+          title: 'Music Videos',
+          tabBarLabel: 'Videos',
           tabBarIcon: ({ color, size }) => <FontAwesome name="video-camera" size={size} color={color} />,
         }}
       />

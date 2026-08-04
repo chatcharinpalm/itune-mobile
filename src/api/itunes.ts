@@ -1,14 +1,20 @@
 import { Platform } from 'react-native';
-import { ITunesSearchResponse, MediaKind } from '@/types';
+import { ITunesResult, ITunesSearchResponse, MediaKind } from '@/types';
 
 const SEARCH_URL = 'https://itunes.apple.com/search';
 
-function buildUrl(term: string, entity: MediaKind, limit: number) {
+// The iTunes catalog differs per storefront, so a term that matches nothing in
+// one country's catalog can still match in another. Try a small set of
+// storefronts in order and keep the first one that actually finds something.
+const FALLBACK_COUNTRIES = ['US', 'TH', 'GB'];
+
+function buildUrl(term: string, entity: MediaKind, limit: number, country: string) {
   const url = new URL(SEARCH_URL);
   url.searchParams.append('term', term);
   url.searchParams.append('media', entity === 'musicVideo' ? 'musicVideo' : 'music');
   url.searchParams.append('entity', entity);
   url.searchParams.append('limit', String(limit));
+  url.searchParams.append('country', country);
   return url;
 }
 
@@ -39,9 +45,7 @@ function fetchJsonp<T>(url: URL): Promise<T> {
   });
 }
 
-export async function searchItunes(term: string, entity: MediaKind, limit = 25) {
-  const url = buildUrl(term, entity, limit);
-
+async function fetchResults(url: URL): Promise<ITunesResult[]> {
   if (Platform.OS === 'web') {
     const data = await fetchJsonp<ITunesSearchResponse>(url);
     return data.results;
@@ -53,4 +57,15 @@ export async function searchItunes(term: string, entity: MediaKind, limit = 25) 
   }
   const data: ITunesSearchResponse = await response.json();
   return data.results;
+}
+
+export async function searchItunes(term: string, entity: MediaKind, limit = 25) {
+  for (const country of FALLBACK_COUNTRIES) {
+    const url = buildUrl(term, entity, limit, country);
+    const results = await fetchResults(url);
+    if (results.length > 0) {
+      return results;
+    }
+  }
+  return [];
 }

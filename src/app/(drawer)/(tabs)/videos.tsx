@@ -4,9 +4,11 @@ export default function VideosTab() {
   return (
     <SearchScreen
       entity="musicVideo"
-      placeholder="ค้นหามิวสิควิดีโอ..."
-      emptyLabel="ค้นหามิวสิควิดีโอที่คุณชื่นชอบ"
+      placeholder="Search music videos..."
+      emptyLabel="Search for your favorite music videos"
       emptyIcon="video-camera"
+      featuredTerm="Bruno Mars"
+      featuredLabel="Featured Videos"
     />
   );
 }

@@ -4,9 +4,11 @@ export default function SongsTab() {
   return (
     <SearchScreen
       entity="song"
-      placeholder="ค้นหาศิลปิน, เพลง, อัลบั้ม..."
-      emptyLabel="ค้นหาเพลงที่คุณชื่นชอบ"
+      placeholder="Search artist, song, album..."
+      emptyLabel="Search for your favorite songs"
       emptyIcon="music"
+      featuredTerm="Taylor Swift"
+      featuredLabel="Featured Songs"
     />
   );
 }

@@ -41,6 +41,11 @@ const styles = StyleSheet.create({
     fontFamily: fonts.body,
     lineHeight: 21,
   },
+  credit: {
+    marginTop: spacing.md,
+    fontFamily: fonts.labelBold,
+    color: colors.text,
+  },
 });
 
 export default function About() {
@@ -49,14 +54,15 @@ export default function About() {
       <View style={styles.container}>
         <LinearGradient colors={gradients.hero} style={styles.hero}>
           <Text style={styles.heroTitle}>iTune Mobile</Text>
-          <Text style={styles.heroSubtitle}>ค้นหาเพลงและมิวสิควิดีโอ</Text>
+          <Text style={styles.heroSubtitle}>Search songs and music videos</Text>
         </LinearGradient>
         <View style={styles.card}>
           <Text style={styles.text}>
-            แอปนี้ค้นหาข้อมูลเพลงและมิวสิควิดีโอผ่าน iTunes Search API ของ Apple
-            โดยไม่มีการเก็บข้อมูลหรือบัญชีผู้ใช้ใด ๆ ผลการค้นหาและตัวอย่างเสียง/วิดีโอทั้งหมด
-            เป็นข้อมูลสาธารณะที่ให้บริการโดย Apple
+            This app searches for songs and music videos through Apple&apos;s iTunes Search
+            API. No data or user accounts are collected. All search results and audio/video
+            previews are public data provided by Apple.
           </Text>
+          <Text style={[styles.text, styles.credit]}>Made by Chatcharin Cheuychudech</Text>
         </View>
       </View>
     </SafeAreaView>
